@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<!-- Page layout for the InspireRV Simulator: Painting Space, Coding Space and compiler window. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RV Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="mode-buttons" id="modeButtons">
+            <button class="mode-btn active" data-mode="A">Painting<br>Space</button>
+            <button class="mode-btn" data-mode="B">Coding<br>Space</button>
+        </div>
+        
+        <div id="modeAContainer" class="mode-container">
+            <div class="grid-wrapper">
+                <div class="grid-label">Input</div>
+                <div class="grid-flex">
+                    <div class="y-axis-labels"><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span></div>
+                    <div class="pixel-grid" id="canvasGrid"></div>
+                </div>
+                <div class="axis-labels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+            </div>
+
+            <div class="controls-area" id="canvasControls">
+                <div>RGB Picker</div>
+                <div><input type="range" id="rngR" min="0" max="7" value="0"> R: <span id="valR">0</span></div>
+                <div><input type="range" id="rngG" min="0" max="7" value="0"> G: <span id="valG">0</span></div>
+                <div><input type="range" id="rngB" min="0" max="7" value="0"> B: <span id="valB">0</span></div>
+                <div class="flex-column-center">
+                    <span class="preview-label">Preview:</span>
+                    <input type="color" id="nativePicker" class="native-color-picker" value="#000000">
+                </div>
+                <div class="flex-row-center gap-8">
+                    <button class="tool-btn" id="eraseToggle">Mode: Paint</button>
+                    <button class="tool-btn" id="fillAllA">Fill All</button>
+                    <button class="tool-btn" id="clearA">Clear</button>
+                    <button class="tool-btn" id="compileBtn" style="border-color: var(--accent);">Compile</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modeBContainer" class="mode-container hidden">
+            <div class="execution-buttons" id="execBtns">
+                <button class="exec-btn" id="btnReset">⏮ Reset</button>
+                <button class="exec-btn" id="btnStepBack">◀ Step Back</button>
+                <button class="exec-btn" id="btnPlay">▶ Play</button>
+                <button class="exec-btn" id="btnStepForward">Step Forward ▶</button>
+                <button class="exec-btn" id="btnFastForward">Fast Forward ⏭</button>
+            </div>
+            <div class="flex-row-start gap-18">
+                <div class="flex-column gap-10">
+                    <div class="grids-container m-0">
+                        <div class="grid-wrapper">
+                            <div class="grid-label">Input (page <span id="pageLabel">1</span>)</div>
+                            <div class="grid-flex">
+                                <div class="y-axis-labels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+                                <div class="pixel-grid" id="inputGrid"></div>
+                            </div>
+                            <div class="input-extras">
+                                <div class="input-toolbar">
+                                    <button class="tool-btn" id="toggleTextEditor">Text Editor</button>
+                                    <button class="tool-btn" id="toggleTools">Tools</button>
+                                </div>
+                                
+                                <div class="text-editor-container hidden" id="textEditorContainer">
+                                    <textarea class="binary-input" id="binaryTextarea" placeholder="Enter binary program"></textarea>
+                                    <div class="flex-row gap-6 mt-6">
+                                        <button class="tool-btn" id="applyTextBtn">Apply</button>
+                                        <button class="tool-btn" id="copyTextBtn">Copy</button>
+                                        <button class="tool-btn" id="cancelTextBtn">Cancel</button>
+                                    </div>
+                                </div>
+                                
+                                <div class="tools-panel hidden" id="toolsPanel">
+                                    <label>Tool:</label>
+                                    <select id="toolSelector">
+                                        <option value="quick">Quick</option>
+                                        <option value="add">Add</option>
+                                        <option value="remove">Remove</option>
+                                        <option value="move">Move</option>
+                                        <option value="swap">Swap</option>
+                                    </select>
+                                    
+                                    <div id="toolQuick" class="tool-view">
+                                        <div class="quick-row">
+                                            <label>Page</label><select id="q-page"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select>
+                                            <label>Row</label><select id="q-row"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+                                        </div>
+                                        <div class="quick-row">
+                                            <label>Group</label><select id="q-group"><option value="00">00</option><option value="01">01</option><option value="10">10</option><option value="11">11</option></select>
+                                            <label>Function</label><select id="q-func"></select>
+                                        </div>
+                                        <div id="q-param-container" class="quick-row">
+                                            <div id="paramRgb" class="param-row hidden"><label><input type="checkbox" id="tR"> R</label><label><input type="checkbox" id="tG"> G</label><label><input type="checkbox" id="tB"> B</label></div>
+                                            <div id="paramLoc" class="param-row hidden"><select id="tLoc"><option value="0">Home</option><option value="1">Top-Right</option><option value="2">Bottom-Right</option><option value="3">Bottom-Left</option><option value="4">Top-Left</option><option value="5">Null</option><option value="6">Null</option><option value="7">X,Y</option></select></div>
+                                            <div id="paramVal" class="param-row hidden"><input type="number" id="tVal" min="0" max="7" value="0"></div>
+                                            <div id="paramNote" class="param-row hidden"><select id="tNote"><option value="0">C4</option><option value="1">D4</option><option value="2">E4</option><option value="3">F4</option><option value="4">G4</option><option value="5">A4</option><option value="6">B4</option><option value="7">C5</option></select></div>
+                                        </div>
+                                    </div>
+
+                                    <div id="toolAdd" class="tool-view hidden">
+                                        <div class="quick-row">
+                                            <label>Page</label><select id="add-page"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select>
+                                            <label>Row</label><select id="add-row"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+                                            <label><input type="radio" name="add-ba" value="before" checked> Before</label>
+                                            <label><input type="radio" name="add-ba" value="after"> After</label>
+                                        </div>
+                                    </div>
+
+                                    <div id="toolRemove" class="tool-view hidden">
+                                        <div class="quick-row">
+                                            <label>Page</label><select id="rem-page"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select>
+                                            <label>Row</label><select id="rem-row"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+                                        </div>
+                                    </div>
+
+                                    <div id="toolMove" class="tool-view hidden">
+                                        <div class="quick-row">
+                                            <label>From: Page</label><select id="mv-fpage"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select>
+                                            <label>Row</label><select id="mv-frow"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+                                            <label>~ Page</label><select id="mv-tpage"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select>
+                                            <label>Row</label><select id="mv-trow"><option value="6">6</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option><option value="0">0</option></select>
+                                        </div>
+                                        <div class="quick-row">
+                                            <label>To: Page</label><select id="mv-dpage"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select>
+                                            <label>Row</label><select id="mv-drow"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+                                            <label><input type="radio" name="mv-ba" value="before" checked> Before</label>
+                                            <label><input type="radio" name="mv-ba" value="after"> After</label>
+                                        </div>
+                                    </div>
+
+                                    <div id="toolSwap" class="tool-view hidden">
+                                        <div class="quick-row">
+                                            <label>Page</label><select id="sw-p1"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select>
+                                            <label>Row</label><select id="sw-r1"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+                                            <label>& Page</label><select id="sw-p2"><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select>
+                                            <label>Row</label><select id="sw-r2"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+                                        </div>
+                                    </div>
+
+                                    <div class="btn-container"><button class="tool-btn" id="toolConfirm">Confirm</button></div>
+                                </div>
+
+                                <div class="flex-row gap-8 flex-wrap">
+                                    <button class="tool-btn" id="emptyGridBtn">Clear Page</button>
+                                    <button class="tool-btn" id="clearAllPagesBtn">Clear All</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid-wrapper">
+                            <div class="grid-label">Output</div>
+                            <div class="grid-flex">
+                                <div class="y-axis-labels"><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span></div>
+                                <div class="pixel-grid" id="outputGrid"></div>
+                            </div>
+                            <div class="axis-labels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+                        </div>
+                    </div>
+
+                    <div class="controls-area m-0">
+                        <div class="binary-display" id="binaryDisplay"></div>
+                        <div class="error-message" id="errorMsg"></div>
+                    </div>
+                </div>
+
+                <div class="grid-wrapper h-fit w-fit">
+                    <div class="grid-label">Supported Commands</div>
+                    <div class="binary-display f-065 h-fit w-fit">
+                        <div class="page-separator">00</div>
+                        <div class="binary-row"><span class="binary-group-green">00000</span><span class="instruction-desc"> - Fill (R,G,B)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">00010</span><span class="instruction-desc"> - Color (R,G,B)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">00100</span><span class="instruction-desc"> - Sound (Note)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">00111</span><span class="instruction-desc"> - Go to (Location)</span></div>
+                        <div class="page-separator">01</div>
+                        <div class="binary-row"><span class="binary-group-green">01000</span><span class="instruction-desc"> - Move N (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">01001</span><span class="instruction-desc"> - Move NE (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">01010</span><span class="instruction-desc"> - Move E (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">01011</span><span class="instruction-desc"> - Move SE (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">01100</span><span class="instruction-desc"> - Move S (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">01101</span><span class="instruction-desc"> - Move SW (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">01110</span><span class="instruction-desc"> - Move W (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">01111</span><span class="instruction-desc"> - Move NW (X)</span></div>
+                        <div class="page-separator">10</div>
+                        <div class="binary-row"><span class="binary-group-green">10000</span><span class="instruction-desc"> - End</span></div>
+                        <div class="binary-row"><span class="binary-group-green">10001</span><span class="instruction-desc"> - Run at Page 1 (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">10010</span><span class="instruction-desc"> - Run at Page 2 (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">10011</span><span class="instruction-desc"> - Run at Page 3 (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">10100</span><span class="instruction-desc"> - Run at Page 4 (X)</span></div>
+                        <div class="page-separator">11</div>
+                        <div class="binary-row"><span class="binary-group-green">11100</span><span class="instruction-desc"> - Set Red (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">11010</span><span class="instruction-desc"> - Set Green (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">11001</span><span class="instruction-desc"> - Set Blue (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">11110</span><span class="instruction-desc"> - Set X (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">11011</span><span class="instruction-desc"> - Set Y (X)</span></div>
+                        <div class="binary-row"><span class="binary-group-green">11101</span><span class="instruction-desc"> - Set Loop (X)</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="exportModal" class="hidden modal-overlay">
+        <div class="modal-content" style="width:480px; max-width:90%;">
+            <h3 style="margin-bottom:12px; color:#fff; font-size:1.1rem; letter-spacing:1px; text-align:center;">Painting to Coding Space Compiler</h3>
+
+            <div class="flex-row gap-8" id="compileTabs" style="justify-content:center; margin-bottom:14px;">
+                <button class="tool-btn active-tool" id="compileTabBtn" data-tab="compile">Compile</button>
+                <button class="tool-btn" id="settingsTabBtn" data-tab="settings">Settings</button>
+            </div>
+
+            <div id="compilePane">
+                <div id="compileConsole" class="console-box" style="margin-bottom:10px;">
+                    <div id="compileLog"></div>
+                </div>
+
+                <div id="compileStatus" style="font-family:'Courier New', monospace; font-size:0.8rem; margin-bottom:15px; color:#aaa; text-align:center; font-weight: bold;">Ready to compile.</div>
+
+                <textarea id="compileOutput" class="binary-input hidden" style="height:150px; margin-bottom:15px; background:var(--display-bg);" readonly></textarea>
+
+                <div class="flex-row gap-8 flex-wrap" id="compileActions" style="justify-content:center;">
+                    <button class="tool-btn" id="compileStartBtn" style="background:var(--accent); border-color:#fff;">▶ Start</button>
+                    <button class="tool-btn hidden" id="compileStopBtn" style="background:#ff4444; border-color:#fff;">🛑 Stop</button>
+                    <button class="tool-btn" id="compileRunBtn" disabled style="background:var(--accent); border-color:#fff;">▶ Import</button>
+                    <button class="tool-btn" id="compileCopyBtn" disabled>📋 Copy Code</button>
+                    <button class="tool-btn" id="compileResetBtn" disabled>↺ Reset</button>
+                </div>
+            </div>
+
+            <div id="settingsPane" class="hidden">
+                <div id="settingsFields" class="tools-panel" style="width:100%; max-width:none;"></div>
+            </div>
+
+            <div class="modal-actions" style="justify-content:center; margin-top:14px;">
+                <button class="tool-btn" id="compileCloseBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
